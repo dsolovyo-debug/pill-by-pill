@@ -1,0 +1,37 @@
+/* pbp-explore-bottom-bar-fix-v1:start */
+/* Clean, single-row mobile Explore bottom bar (fixes multi-line wrapping & tall active pill) */
+@media (max-width: 640px) {
+  .x-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 10px max(8px, env(safe-area-inset-bottom, 8px));
+    scrollbar-width: none;
+  }
+
+  .x-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .x-nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    line-height: 1.2;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Keep primary Explore nav items crisp; hide overflow items once grouped drawer is active */
+  .x-nav.x-nav-compact a:nth-child(n+6) {
+    display: none;
+  }
+}
+/* pbp-explore-bottom-bar-fix-v1:end */

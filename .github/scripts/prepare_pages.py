@@ -152,6 +152,26 @@ def apply_site_fixes(site: pathlib.Path) -> None:
     app.write_text(txt, encoding="utf-8")
 
 
+def explore_fixes(site: pathlib.Path) -> None:
+    """Claude, 2026-11-29: (1) html`` lists joined with .join(sep) were printed as raw <a> markup
+    (live on #/explore/trace and in every origin story's Sources line): fix_html_joins.py; (2) origin
+    story filter chips CSS for site-fixes/js/origins.js; (3) nav label "Origin stories (75)" -> "Origins"."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import fix_html_joins
+    rep = fix_html_joins.run(site / "js")
+    print("html joins fixed:", sum(v[0] for v in rep.values()), "aria-current literals:", sum(v[1] for v in rep.values()), "in", len(rep), "files")
+    css = site / "css" / "explore.css"
+    chips = (FIXES / "css" / "origins_chips.css").read_text(encoding="utf-8")
+    if css.is_file() and ".o-chips" not in css.read_text(encoding="utf-8"):
+        css.write_text(css.read_text(encoding="utf-8") + "\n" + chips, encoding="utf-8")
+    lay = site / "js" / "layout.js"
+    lt = lay.read_text(encoding="utf-8")
+    lt2 = re.sub(r'\["#/explore/origins", "Origin stories \(\d+\)"\]', '["#/explore/origins", "Origins"]', lt)
+    if lt2 != lt:
+        lay.write_text(lt2, encoding="utf-8")
+        print("layout.js: Explore nav label -> Origins")
+
+
 def merge_sitemap(site: pathlib.Path, base_zip, url: str) -> int:
     """One sitemap with absolute addresses: every page in the new build's sitemap plus the medicine
     pages from the underlay site (search engines ignore relative <loc> values such as "/adme/")."""
@@ -200,6 +220,7 @@ def main():
     apply_site_fixes(site)
     for f in fix_missing_imports(site):
         print("import fixed:", f)
+    explore_fixes(site)
     prefix_paths(site, base, url)
     print("sitemap pages:", merge_sitemap(site, o.underlay, url))
     verification_tags(site)

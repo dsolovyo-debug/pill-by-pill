@@ -44,6 +44,9 @@ UI_PATCHES = [
     ("ui_mobile_tables_svgs_header", f"{UI_DIR}/2026-11-26_mobile_tables_svgs_and_header_polish_patch.py"),
     ("ui_card_grid_typography_v2", f"{UI_DIR}/2026-11-27_card_grid_and_typography_polish_v2_patch.py"),
     ("ui_compare_datasets_mobile", f"{UI_DIR}/2026-11-26_compare_and_datasets_mobile_cards_patch.py"),
+    # 2026-11-29 (Claude): Explore bottom bar CSS (appended to site/css/explore.css). Its origins_buckets.js
+    # is committed in .github/site-fixes/js and used by the site-fixes origins.js page.
+    ("ui_origins_bottom_bar", f"{UI_DIR}/2026-11-28_origins_buckets_and_explore_bottom_bar_patch.py"),
 ]
 
 

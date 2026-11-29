@@ -1,0 +1,6 @@
+/* Origin stories filter chips (site-fixes/js/origins.js, Claude 2026-11-29) */
+.o-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.o-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 36px; border: 1px solid var(--line, #d8dee6); border-radius: 999px; text-decoration: none; font-size: 0.9rem; white-space: nowrap; }
+.o-chip[aria-current="page"] { background: var(--accent, #1d4ed8); border-color: var(--accent, #1d4ed8); color: #fff; }
+.o-cnt { font-size: 0.78rem; opacity: 0.75; }
+@media (max-width: 640px) { .o-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; } }
