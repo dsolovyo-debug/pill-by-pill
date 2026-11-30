@@ -170,6 +170,42 @@ def explore_fixes(site: pathlib.Path) -> None:
     if lt2 != lt:
         lay.write_text(lt2, encoding="utf-8")
         print("layout.js: Explore nav label -> Origins")
+    explore_five_tabs(site)
+
+
+def explore_five_tabs(site: pathlib.Path) -> None:
+    """Claude, 2026-11-30 (Dmitry's 2026-11-29 phone request, Gemini's 5-tab design): on phones the
+    Explore bottom bar shows only Home, Search, Origins, Quiz and Index (css/explore_five_tabs.css);
+    every topic is listed on #/explore/index (site-fixes/js/explore_index.js, which reads EXPLORE_NAV).
+    Also: the search page said "75 discovery origin stories"; use the real count."""
+    lay = site / "js" / "layout.js"
+    lt = lay.read_text(encoding="utf-8")
+    if "#/explore/index" not in lt:
+        if "\nconst EXPLORE_NAV = [" not in lt:
+            sys.exit("layout.js: could not find const EXPLORE_NAV")
+        lt = lt.replace("\nconst EXPLORE_NAV = [", "\nexport const EXPLORE_NAV = [", 1)
+        quiz = '["#/explore/quiz", "Quiz", "\U0001F3C6"]'
+        if quiz not in lt:
+            sys.exit("layout.js: could not find the Quiz entry of EXPLORE_NAV")
+        lt = lt.replace(quiz, quiz + ', ["#/explore/index", "Index", "\u2630"]', 1)
+        lt = lt.replace('["#/explore/search", "Search all"]', '["#/explore/search", "Search", "\U0001F50D"]', 1)
+        lt = lt.replace('["#/explore/origins", "Origins"]', '["#/explore/origins", "Origins", "\U0001F331"]', 1)
+        lay.write_text(lt, encoding="utf-8")
+        print("layout.js: Explore Index tab added")
+    css = site / "css" / "explore.css"
+    tabs = (FIXES / "css" / "explore_five_tabs.css").read_text(encoding="utf-8")
+    if css.is_file() and "pbp-explore-five-tabs-v1" not in css.read_text(encoding="utf-8"):
+        css.write_text(css.read_text(encoding="utf-8") + "\n" + tabs, encoding="utf-8")
+    gs = site / "js" / "global_search.js"
+    og = site / "data" / "origins_gallery.json"
+    if gs.is_file() and og.is_file():
+        import json
+        n = len(json.loads(og.read_text(encoding="utf-8")).get("stories") or [])
+        g = gs.read_text(encoding="utf-8")
+        g2 = re.sub(r"\b\d+ discovery origin stories", f"{n} discovery origin stories", g)
+        if n and g2 != g:
+            gs.write_text(g2, encoding="utf-8")
+            print("global_search.js: origin stories count ->", n)
 
 
 def merge_sitemap(site: pathlib.Path, base_zip, url: str) -> int:

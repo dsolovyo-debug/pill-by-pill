@@ -52,6 +52,7 @@ const ROUTES = {
   "rwe": M("rwe", "rwePage"),
   "safety": M("safety", "safetyPage"),
   "search": M("global_search", "globalSearchPage"),
+  "index": M("explore_index", "exploreIndexPage", { args: "" }),
   "shortages-resilience": M("shortages_resilience", "shortagesResiliencePage"),
   "special-populations": M("special_populations", "specialPopulationsPage"),
   "sterile": M("sterile_mfg", "sterileMfgPage"),
@@ -75,6 +76,12 @@ const ROUTES = {
 export const v6Slugs = Object.keys(ROUTES);
 
 function shape(r, env, current) {
+  // Some modules (global_search, origins, worksheets) return afterRender() instead of mount(); app.js
+  // only calls mount(), so their buttons were never wired (Search did nothing, 2026-11-29).
+  if (r && typeof r === "object" && !r.mount && typeof r.afterRender === "function") {
+    const after = r.afterRender;
+    r = { ...r, mount: (root) => { after.call(r, root); return null; } };
+  }
   if (r && r.html != null) return { env, current, ...r, env: r.env && r.env !== "start" ? r.env : env, html: raw(String(r.html)) };
   if (r && r.body != null) {
     const body = raw(String(r.body));

@@ -47,6 +47,16 @@ UI_PATCHES = [
     # 2026-11-29 (Claude): Explore bottom bar CSS (appended to site/css/explore.css). Its origins_buckets.js
     # is committed in .github/site-fixes/js and used by the site-fixes origins.js page.
     ("ui_origins_bottom_bar", f"{UI_DIR}/2026-11-28_origins_buckets_and_explore_bottom_bar_patch.py"),
+    # 2026-11-30 (Claude): compact encyclopedia cards. The CSS is appended to reference.css/explore.css
+    # by the 2026-11-28 patch (its global 'main > p:first-of-type' rule is removed by the midd patch);
+    # encyclopedia_compact.js itself is committed in .github/site-fixes/js. The wiring patches rewrite
+    # renderSection()/the page function of 12 v6.2m-x page modules to use it.
+    ("ui_encyclopedia_compact", f"{UI_DIR}/2026-11-28_encyclopedia_sitewide_compact_accordion_patch.py"),
+    ("ui_enc_midd", f"{UI_DIR}/2026-11-29_midd_pharmacometrics_compact_wiring_patch.py"),
+    ("ui_enc_v62m_o", f"{UI_DIR}/2026-11-29_v62m_to_v62o_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v62q_r", f"{UI_DIR}/2026-11-29_v62q_v62r_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v62s_x", f"{UI_DIR}/2026-11-29_v62s_to_v62x_encyclopedia_compact_wiring_patch.py"),
+    ("ui_table_left_col_wrap", f"{UI_DIR}/2026-11-29_table_left_col_wrap_mobile_patch.py"),
 ]
 
 

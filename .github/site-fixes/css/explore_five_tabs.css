@@ -1,0 +1,19 @@
+/* pbp-explore-five-tabs-v1 (Claude, 2026-11-30): on phones the Explore bottom bar shows only
+   Home, Search, Origins, Quiz and Index; every other topic is on #/explore/index. Desktop unchanged. */
+@media (max-width: 640px) {
+  .x-nav { overflow-x: hidden; justify-content: space-around; padding: 4px 4px max(6px, env(safe-area-inset-bottom, 6px)); }
+  .x-nav a { display: none; }
+  .x-nav a[href="#/explore"], .x-nav a[href="#/explore/search"], .x-nav a[href="#/explore/origins"],
+  .x-nav a[href="#/explore/quiz"], .x-nav a[href="#/explore/index"] {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: .72rem; white-space: nowrap;
+    border: 0; background: none; border-radius: 10px; min-height: 44px;
+  }
+  .x-nav a[href="#/explore"] { order: 1; }
+  .x-nav a[href="#/explore/search"] { order: 2; }
+  .x-nav a[href="#/explore/origins"] { order: 3; }
+  .x-nav a[href="#/explore/quiz"] { order: 4; }
+  .x-nav a[href="#/explore/index"] { order: 5; }
+  .x-nav a[aria-current] { background: var(--accent); color: var(--accent-ink); }
+  .x-nav a span { font-size: 1.2rem; }
+}
