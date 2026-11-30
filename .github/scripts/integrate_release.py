@@ -57,6 +57,24 @@ UI_PATCHES = [
     ("ui_enc_v62q_r", f"{UI_DIR}/2026-11-29_v62q_v62r_encyclopedia_compact_wiring_patch.py"),
     ("ui_enc_v62s_x", f"{UI_DIR}/2026-11-29_v62s_to_v62x_encyclopedia_compact_wiring_patch.py"),
     ("ui_table_left_col_wrap", f"{UI_DIR}/2026-11-29_table_left_col_wrap_mobile_patch.py"),
+    # 2026-11-30 (Claude, per Dmitry): Gemini's 2026-11-30 batch, in the order of his
+    # 2026-11-30_apply_all_encyclopedia_compact_20261130_batch_v3.py. The sr_only/teaser patch also
+    # changed the committed .github/site-fixes/js/encyclopedia_compact.js (makeTeaser); here it adds
+    # .sr-only to site/css and fixes the first-sentence split in the 12 v6.2m-x modules. The others
+    # wire compact cards into 31 more pages (v6.1b, v6.1e, v6.1h-z, v6.2a-l).
+    ("ui_enc_sr_only_teaser", f"{UI_DIR}/2026-11-30_encyclopedia_compact_sr_only_and_teaser_fix_patch.py"),
+    ("ui_enc_v62k_l", f"{UI_DIR}/2026-11-30_v62k_v62l_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v61h_i", f"{UI_DIR}/2026-11-30_v61h_v61i_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v61j_l", f"{UI_DIR}/2026-11-30_v61j_to_v61l_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v61m_n", f"{UI_DIR}/2026-11-30_v61m_v61n_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v61o_q", f"{UI_DIR}/2026-11-30_v61o_to_v61q_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v61r_t", f"{UI_DIR}/2026-11-30_v61r_to_v61t_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v61u_w", f"{UI_DIR}/2026-11-30_v61u_to_v61w_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v61x_z", f"{UI_DIR}/2026-11-30_v61x_to_v61z_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v61b", f"{UI_DIR}/2026-11-30_v61b_glossary_and_ich_compact_wiring_patch.py"),
+    ("ui_enc_v61e", f"{UI_DIR}/2026-11-30_v61e_atc_classes_compact_wiring_patch.py"),
+    ("ui_enc_v62a_e", f"{UI_DIR}/2026-11-30_v62a_to_v62e_encyclopedia_compact_wiring_patch.py"),
+    ("ui_enc_v62f_j", f"{UI_DIR}/2026-11-30_v62f_to_v62j_encyclopedia_compact_wiring_patch.py"),
 ]
 
 
@@ -163,6 +181,23 @@ def repair_layout(tree: pathlib.Path) -> int:
     return n
 
 
+# Gemini's v6.2a-e / v6.2f-j wiring patches look for the import block with re.search(r'^(import ...)+')
+# and no re.M, so it only matches when line 1 is an import. All ten v6.2a-j modules start with a
+# comment line, so the patches returned "no_match" and wired nothing. Run a temp copy with re.M added;
+# the patch files themselves stay byte-identical to Drive (the Drive sync would overwrite an edit).
+IMPORT_RE_FIX = {"ui_enc_v62a_e", "ui_enc_v62f_j"}
+
+
+def import_re_fixed_copy(p: pathlib.Path) -> pathlib.Path:
+    src = p.read_text(encoding="utf-8")
+    old = "m = re.search(r'^(import [^\\n]+\\n)+', src)"
+    if old not in src:
+        return p  # already fixed upstream
+    out = pathlib.Path(tempfile.mkdtemp()) / p.name
+    out.write_text(src.replace(old, "m = re.search(r'^(import [^\\n]+\\n)+', src, re.M)", 1), encoding="utf-8")
+    return out
+
+
 def integrate(tree: pathlib.Path, v59) -> dict:
     applied = {}
     for label, fname in patch_order(v59) + UI_PATCHES:
@@ -174,6 +209,8 @@ def integrate(tree: pathlib.Path, v59) -> dict:
         # v6.2v, v6.2w and v6.2x read their first argument as the tree, so "--apply <tree>" made them
         # write into a folder named "--apply" and their pages were never built (v56-v59 integrators).
         argv = ["--apply", str(tree)] if "--apply" in p.read_text(encoding="utf-8") else [str(tree)]
+        if label in IMPORT_RE_FIX:
+            p = import_re_fixed_copy(p)
         subprocess.run([sys.executable, str(p), *argv], capture_output=True, text=True, check=True)
         applied[label] = "ok"
     raw_src = tree / "raw"

@@ -116,3 +116,17 @@ export function attachEncyclopediaControls(root, callbacks = {}) {
     el.removeEventListener("input", onInput);
   };
 }
+const _TEASER_ABBREV_RE = /\b(?:e\.g|i\.e|U\.S(?:\.C)?|U\.K|C\.F\.R|F\.D\.A|vs|etc|et\s+al|Dr|Mr|Mrs|Ms|Prof|Inc|Ltd|Corp|Co|No|Nos|Vol|Fig|Figs|Sec|Art|Ref|Approx|Rev|Est|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\./gi;
+
+/**
+ * Extract an abbreviation-safe first-sentence teaser capped at maxLen characters.
+ * @param {string} text
+ * @param {number} [maxLen=120]
+ */
+export function makeTeaser(text, maxLen = 120) {
+  const s = String(text || "").trim();
+  if (!s) return "";
+  const masked = s.replace(_TEASER_ABBREV_RE, (m) => m.replace(/\./g, "\u0000"));
+  const first = (masked.split(/(?<=[.!?])\s+/)[0] || masked).replace(/\u0000/g, ".");
+  return first.length > maxLen ? `${first.slice(0, maxLen - 3)}…` : first;
+}
