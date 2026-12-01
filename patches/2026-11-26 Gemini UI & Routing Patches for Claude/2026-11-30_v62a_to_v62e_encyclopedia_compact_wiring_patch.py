@@ -229,7 +229,7 @@ def _patch_module(path: pathlib.Path, spec: dict) -> str:
 
     imp_line = 'import { renderPillarFilterBar, renderCompactEntryCard, attachEncyclopediaControls } from "./encyclopedia_compact.js";\n'
     if "encyclopedia_compact.js" not in src:
-        m = re.search(r'^(import [^\n]+\n)+', src)
+        m = re.search(r'^(import [^\n]+\n)+', src, flags=re.M)
         if not m:
             return "no_match"
         src = src[:m.end()] + imp_line + src[m.end():]

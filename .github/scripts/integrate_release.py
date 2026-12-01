@@ -75,6 +75,9 @@ UI_PATCHES = [
     ("ui_enc_v61e", f"{UI_DIR}/2026-11-30_v61e_atc_classes_compact_wiring_patch.py"),
     ("ui_enc_v62a_e", f"{UI_DIR}/2026-11-30_v62a_to_v62e_encyclopedia_compact_wiring_patch.py"),
     ("ui_enc_v62f_j", f"{UI_DIR}/2026-11-30_v62f_to_v62j_encyclopedia_compact_wiring_patch.py"),
+    # 2026-12-01 (Claude): CDx (v6.1o) lives in site/js/diagnostics.js, not cdx.js; Gemini's dedicated
+    # 2026-11-30 patch converts it, so all 45 encyclopedia pages now use compact cards.
+    ("ui_enc_v61o_diagnostics", f"{UI_DIR}/2026-11-30_v61o_diagnostics_compact_wiring_patch.py"),
 ]
 
 
@@ -181,23 +184,6 @@ def repair_layout(tree: pathlib.Path) -> int:
     return n
 
 
-# Gemini's v6.2a-e / v6.2f-j wiring patches look for the import block with re.search(r'^(import ...)+')
-# and no re.M, so it only matches when line 1 is an import. All ten v6.2a-j modules start with a
-# comment line, so the patches returned "no_match" and wired nothing. Run a temp copy with re.M added;
-# the patch files themselves stay byte-identical to Drive (the Drive sync would overwrite an edit).
-IMPORT_RE_FIX = {"ui_enc_v62a_e", "ui_enc_v62f_j"}
-
-
-def import_re_fixed_copy(p: pathlib.Path) -> pathlib.Path:
-    src = p.read_text(encoding="utf-8")
-    old = "m = re.search(r'^(import [^\\n]+\\n)+', src)"
-    if old not in src:
-        return p  # already fixed upstream
-    out = pathlib.Path(tempfile.mkdtemp()) / p.name
-    out.write_text(src.replace(old, "m = re.search(r'^(import [^\\n]+\\n)+', src, re.M)", 1), encoding="utf-8")
-    return out
-
-
 def integrate(tree: pathlib.Path, v59) -> dict:
     applied = {}
     for label, fname in patch_order(v59) + UI_PATCHES:
@@ -209,8 +195,6 @@ def integrate(tree: pathlib.Path, v59) -> dict:
         # v6.2v, v6.2w and v6.2x read their first argument as the tree, so "--apply <tree>" made them
         # write into a folder named "--apply" and their pages were never built (v56-v59 integrators).
         argv = ["--apply", str(tree)] if "--apply" in p.read_text(encoding="utf-8") else [str(tree)]
-        if label in IMPORT_RE_FIX:
-            p = import_re_fixed_copy(p)
         subprocess.run([sys.executable, str(p), *argv], capture_output=True, text=True, check=True)
         applied[label] = "ok"
     raw_src = tree / "raw"
