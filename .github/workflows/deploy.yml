@@ -72,7 +72,11 @@ jobs:
           python3 .github/scripts/prepare_pages.py /tmp/build/site \
             --base "/${{ github.event.repository.name }}" \
             --url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" \
-            --underlay .github/site-base/2026-11-20_pill-by-pill-site_v5.26.zip
+            --underlay .github/site-base/2026-11-20_pill-by-pill-site_v5.26.zip \
+            --after-underlay \
+              "patches/2026-11-26 Gemini UI & Routing Patches for Claude/2026-12-03_content_deepdive_run1_atc_quiz_howmade_equipment_patch.py" \
+              "patches/2026-11-26 Gemini UI & Routing Patches for Claude/2026-12-03_content_deepdive_run2_vendors_and_globalsearch_patch.py" \
+              "patches/2026-11-26 Gemini UI & Routing Patches for Claude/2026-12-03_content_deepdive_run3_departments_labels_worksheets_patch.py"
 
       - name: Check every page loads
         run: |

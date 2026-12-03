@@ -78,6 +78,17 @@ UI_PATCHES = [
     # 2026-12-01 (Claude): CDx (v6.1o) lives in site/js/diagnostics.js, not cdx.js; Gemini's dedicated
     # 2026-11-30 patch converts it, so all 45 encyclopedia pages now use compact cards.
     ("ui_enc_v61o_diagnostics", f"{UI_DIR}/2026-11-30_v61o_diagnostics_compact_wiring_patch.py"),
+    # 2026-12-03 (Claude, per Dmitry): Gemini's 2026-12-03 batch in its log order: mobile UI wiring
+    # (dossier, catalogue drawer, 3D viewer, glossary tooltips), site-wide QA fixes + compact cards on the
+    # v52-only pages. Content deep-dive runs 1-3 edit built data files (some of which come from the
+    # catalogue underlay), so the builders here would overwrite them: deploy.yml runs those three after
+    # the underlay, via prepare_pages.py --after-underlay.
+    ("ui_dossier_mobile", f"{UI_DIR}/2026-12-03_drug_dossier_mobile_ui_wiring_patch.py"),
+    ("ui_catalogue_drawer", f"{UI_DIR}/2026-12-03_catalogue_mobile_filter_drawer_wiring_patch.py"),
+    ("ui_binding_3d_mobile", f"{UI_DIR}/2026-12-03_binding_3d_viewer_mobile_wiring_patch.py"),
+    ("ui_glossary_tooltips", f"{UI_DIR}/2026-12-03_glossary_inline_tooltips_patch.py"),
+    ("qa_sitewide_fixes", f"{UI_DIR}/2026-12-03_sitewide_qa_fixes_links_css_nav_backtotop_patch.py"),
+    ("ui_enc_v52_bd_careers_history", f"{UI_DIR}/2026-12-03_v52_bd_careers_history_compact_wiring_patch.py"),
 ]
 
 

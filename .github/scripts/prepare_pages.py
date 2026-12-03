@@ -249,10 +249,19 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("site"); a.add_argument("--base", required=True); a.add_argument("--url", required=True)
     a.add_argument("--underlay")
+    a.add_argument("--after-underlay", nargs="*", default=[],
+                   help="patch scripts to run with --apply <site's parent> once the underlay is in place "
+                        "(patches that edit built data files, such as Gemini's content deep-dive runs)")
     o = a.parse_args()
     site, base, url = pathlib.Path(o.site), "/" + o.base.strip("/"), o.url.rstrip("/")
     if o.underlay:
         print("underlay added", underlay(site, pathlib.Path(o.underlay)), "files")
+    for patch in o.after_underlay:
+        import subprocess
+        r = subprocess.run([sys.executable, patch, "--apply", str(site.parent)], capture_output=True, text=True)
+        if r.returncode:
+            sys.exit(f"{patch} failed:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+        print("applied after underlay:", pathlib.Path(patch).name)
     apply_site_fixes(site)
     for f in fix_missing_imports(site):
         print("import fixed:", f)
