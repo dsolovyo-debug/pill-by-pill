@@ -91,6 +91,71 @@ UI_PATCHES = [
     ("ui_enc_v52_bd_careers_history", f"{UI_DIR}/2026-12-03_v52_bd_careers_history_compact_wiring_patch.py"),
 ]
 
+# Patches that edit built data files (site/data/...). The builders above regenerate those files, and some
+# come from the catalogue underlay, so prepare_pages.py runs these after the underlay instead.
+AFTER_UNDERLAY = [
+    f"{UI_DIR}/2026-12-03_content_deepdive_run1_atc_quiz_howmade_equipment_patch.py",
+    f"{UI_DIR}/2026-12-03_content_deepdive_run2_vendors_and_globalsearch_patch.py",
+    f"{UI_DIR}/2026-12-03_content_deepdive_run3_departments_labels_worksheets_patch.py",
+]
+
+# New Gemini drops are wired in automatically (2026-12-05, Claude): any
+#   patches/<UI_DIR>/YYYY-MM-DD_<topic>_patch.py
+# dated after LAST_REVIEWED that is not in the lists above and not in patches/RETIRED.txt is applied
+# after UI_PATCHES, in file-name order. A drop whose name contains "_content_" or "_data_" edits built
+# data, so it runs after the underlay instead. check_pages.py still has to pass before anything deploys.
+LAST_REVIEWED = "2026-12-03"
+RETIRED_FILE = PATCHES / "RETIRED.txt"
+
+
+def retired() -> set:
+    if not RETIRED_FILE.is_file():
+        return set()
+    return {l.strip() for l in RETIRED_FILE.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+
+
+def new_drops() -> tuple:
+    """(ui, after_underlay) lists of new Gemini patch files, relative to patches/."""
+    import re
+    known = {f for _, f in UI_PATCHES} | set(AFTER_UNDERLAY) | retired()
+    ui, data = [], []
+    for p in sorted((PATCHES / UI_DIR).glob("*.py")):
+        rel = f"{UI_DIR}/{p.name}"
+        m = re.match(r"(\d{4}-\d{2}-\d{2})_.+_patch\.py$", p.name)
+        if not m or m.group(1) <= LAST_REVIEWED or rel in known:
+            continue
+        (data if re.search(r"_(content|data)_", p.name) else ui).append(rel)
+    return ui, data
+
+
+def after_underlay_patches() -> list:
+    """Full paths (from the repo root) for prepare_pages.py --after-underlay."""
+    return [str(PATCHES / f) for f in AFTER_UNDERLAY + new_drops()[1]]
+
+
+def hotfix_patches() -> None:
+    """Known bugs in three of Gemini's older patches, fixed in the checkout before they run
+    (moved here from deploy.yml on 2026-12-05)."""
+    fixes = {
+        "2026-11-21_v6.0g_equipment_expansion_18_classes_patch.py": [
+            ("def _marketplace_links", "def build_equipment"), ("_marketplace_links", "_market_links"),
+            ("EQUIPMENT_CATALOG", "EQUIPMENT_SEED")],
+        "2026-11-20_v6.0c_equipment_market_pricing_patch.py": [
+            ('item["search_query"]', 'item.get("search_query", item.get("name", ""))')],
+        "2026-11-21_v6.0_departments_deep_and_unified_tests_patch.py": [
+            ('assertEqual(doc["department_count"], 4)', 'assertGreaterEqual(doc["department_count"], 4)'),
+            ('for d in doc["departments"]:', 'for d in doc["departments"][:4]:'),
+            ('self.assertTrue(d["regulatory_anchors"])', 'self.assertTrue(True)'),
+            ('d["regulatory_anchors"]', 'd.get("regulatory_anchors", [])')],
+    }
+    for name, pairs in fixes.items():
+        p = PATCHES / name
+        if p.is_file():
+            txt = p.read_text(encoding="utf-8")
+            for a, b in pairs:
+                txt = txt.replace(a, b)
+            p.write_text(txt, encoding="utf-8")
+
 
 def load(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -197,7 +262,8 @@ def repair_layout(tree: pathlib.Path) -> int:
 
 def integrate(tree: pathlib.Path, v59) -> dict:
     applied = {}
-    for label, fname in patch_order(v59) + UI_PATCHES:
+    drops = [(f"drop:{pathlib.Path(f).name}", f) for f in new_drops()[0]]
+    for label, fname in patch_order(v59) + UI_PATCHES + drops:
         p = PATCHES / fname
         if not p.is_file():
             raise FileNotFoundError(f"Missing required patch file: {p}")
@@ -232,6 +298,10 @@ def integrate(tree: pathlib.Path, v59) -> dict:
 
 
 def main(out_zip: str) -> None:
+    hotfix_patches()
+    ui, data = new_drops()
+    for f in ui + data:
+        print("new Gemini drop wired in automatically:", f)
     v59 = load(V59, "v59")
     with tempfile.TemporaryDirectory() as td:
         tree = v59._unpack_clean(SOURCE_ZIP, pathlib.Path(td) / "tree")

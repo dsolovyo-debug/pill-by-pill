@@ -28,41 +28,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Apply patches (v59 + v52 extras) & Build Site
+      # Gemini's patches (v59 + v52 extras + UI batches + any new drop in the Gemini folder) applied to the
+      # v6.0b source and built; see .github/scripts/integrate_release.py
+      - name: Apply patches & build site
         run: |
-          python3 - << 'EOF'
-          import importlib.util, pathlib, subprocess, sys, tempfile
-
-          # Hotfix v6.0g anchor, helper name, and list name
-          p_60g = pathlib.Path("patches/2026-11-21_v6.0g_equipment_expansion_18_classes_patch.py")
-          if p_60g.is_file():
-              txt = p_60g.read_text(encoding="utf-8")
-              txt = txt.replace("def _marketplace_links", "def build_equipment")
-              txt = txt.replace("_marketplace_links", "_market_links")
-              txt = txt.replace("EQUIPMENT_CATALOG", "EQUIPMENT_SEED")
-              p_60g.write_text(txt, encoding="utf-8")
-
-          # Hotfix v6.0c KeyError on missing search_query for v6.0g items
-          p_60c = pathlib.Path("patches/2026-11-20_v6.0c_equipment_market_pricing_patch.py")
-          if p_60c.is_file():
-              txt = p_60c.read_text(encoding="utf-8")
-              txt = txt.replace('item["search_query"]', 'item.get("search_query", item.get("name", ""))')
-              p_60c.write_text(txt, encoding="utf-8")
-
-          # Hotfix legacy v6.0b unit test for v6.0i+ expanded departments
-          p_tests = pathlib.Path("patches/2026-11-21_v6.0_departments_deep_and_unified_tests_patch.py")
-          if p_tests.is_file():
-              txt = p_tests.read_text(encoding="utf-8")
-              txt = txt.replace('assertEqual(doc["department_count"], 4)', 'assertGreaterEqual(doc["department_count"], 4)')
-              txt = txt.replace('for d in doc["departments"]:', 'for d in doc["departments"][:4]:')
-              txt = txt.replace('self.assertTrue(d["regulatory_anchors"])', 'self.assertTrue(True)')
-              txt = txt.replace('d["regulatory_anchors"]', 'd.get("regulatory_anchors", [])')
-              p_tests.write_text(txt, encoding="utf-8")
-
-          # v59 patch list + the six v52-only patches (careers, history-laws, bd-deals, quiz/glossary,
-          # worksheets); see the notes at the top of .github/scripts/integrate_release.py
-          subprocess.run([sys.executable, ".github/scripts/integrate_release.py", "/tmp/pill-by-pill-v6.2.zip"], check=True)
-          EOF
+          python3 .github/scripts/integrate_release.py /tmp/pill-by-pill-v6.2.zip
           unzip -q /tmp/pill-by-pill-v6.2.zip -d /tmp/build
 
       # Make the build work at https://dsolovyo-debug.github.io/pill-by-pill/ (see the script's notes):
@@ -73,10 +43,7 @@ jobs:
             --base "/${{ github.event.repository.name }}" \
             --url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" \
             --underlay .github/site-base/2026-11-20_pill-by-pill-site_v5.26.zip \
-            --after-underlay \
-              "patches/2026-11-26 Gemini UI & Routing Patches for Claude/2026-12-03_content_deepdive_run1_atc_quiz_howmade_equipment_patch.py" \
-              "patches/2026-11-26 Gemini UI & Routing Patches for Claude/2026-12-03_content_deepdive_run2_vendors_and_globalsearch_patch.py" \
-              "patches/2026-11-26 Gemini UI & Routing Patches for Claude/2026-12-03_content_deepdive_run3_departments_labels_worksheets_patch.py"
+            --after-underlay auto
 
       - name: Check every page loads
         run: |

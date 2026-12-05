@@ -245,17 +245,66 @@ def verification_tags(site: pathlib.Path) -> None:
             txt = txt.replace("</head>", f'<meta name="{name}" content="{c[key]}">\n</head>', 1)
     idx.write_text(txt, encoding="utf-8")
 
+
+ABOUT_BTN = '<button class="about-btn" type="button" data-about aria-label="About Pill by Pill: version and build"><img src="/img/icon-192.png" alt=""></button>'
+
+def about_popup(site: pathlib.Path) -> int:
+    """Dmitry's rule for every app: the top-left icon opens an About popup with the version number,
+    build date and build/deploy time. Writes js/build_info.js, puts the icon button before every
+    "Pill by Pill" logo (app shells and static pages) and loads js/about.js on every page."""
+    import json, os, subprocess, datetime
+    root = pathlib.Path(__file__).resolve().parents[2]
+    base_ver = (root / "VERSION").read_text(encoding="utf-8").strip() if (root / "VERSION").is_file() else "0.0"
+    run = os.environ.get("GITHUB_RUN_NUMBER")
+    def git(*a):
+        try:
+            return subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True, check=True).stdout.strip()
+        except Exception:
+            return ""
+    info = {
+        "version": f"{base_ver}.{run}" if run else f"{base_ver} (local build)",
+        "commit": os.environ.get("GITHUB_SHA") or git("rev-parse", "HEAD"),
+        "commit_date": git("log", "-1", "--format=%cI"),
+        "built_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds") if run else "",
+    }
+    (site / "js" / "build_info.js").write_text("export const BUILD = " + json.dumps(info) + ";\n", encoding="utf-8")
+    css = site / "css" / "base.css"
+    if "about-pbp" not in css.read_text(encoding="utf-8"):
+        css.write_text(css.read_text(encoding="utf-8") + "\n" + (FIXES / "css" / "about.css").read_text(encoding="utf-8"), encoding="utf-8")
+    n = 0
+    for f in [site / "js" / "layout.js", site / "js" / "app.js"]:
+        txt = f.read_text(encoding="utf-8")
+        if "data-about" not in txt:
+            new = re.sub(r'(<(?:a|p) class="logo[^"]*")', ABOUT_BTN.replace("/img/", "img/") + r"\1", txt)
+            n += new != txt
+            f.write_text(new, encoding="utf-8")
+    if n == 0:
+        sys.exit("about_popup: no logo found in layout.js/app.js")
+    for p in site.rglob("*.html"):
+        txt = p.read_text(encoding="utf-8", errors="ignore")
+        if "js/about.js" in txt or "</body>" not in txt:
+            continue
+        txt = re.sub(r'(<a class="logo[^"]*")', ABOUT_BTN + r"\1", txt, count=1)
+        txt = txt.replace("</body>", '<script type="module" src="/js/about.js"></script>\n</body>', 1)
+        p.write_text(txt, encoding="utf-8")
+    return info["version"]
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("site"); a.add_argument("--base", required=True); a.add_argument("--url", required=True)
     a.add_argument("--underlay")
     a.add_argument("--after-underlay", nargs="*", default=[],
                    help="patch scripts to run with --apply <site's parent> once the underlay is in place "
-                        "(patches that edit built data files, such as Gemini's content deep-dive runs)")
+                        "(patches that edit built data files, such as Gemini's content deep-dive runs); "
+                        "'auto' = the AFTER_UNDERLAY list in integrate_release.py plus new data drops")
     o = a.parse_args()
     site, base, url = pathlib.Path(o.site), "/" + o.base.strip("/"), o.url.rstrip("/")
     if o.underlay:
         print("underlay added", underlay(site, pathlib.Path(o.underlay)), "files")
+    if o.after_underlay == ["auto"]:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        import integrate_release
+        o.after_underlay = integrate_release.after_underlay_patches()
     for patch in o.after_underlay:
         import subprocess
         r = subprocess.run([sys.executable, patch, "--apply", str(site.parent)], capture_output=True, text=True)
@@ -263,6 +312,7 @@ def main():
             sys.exit(f"{patch} failed:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
         print("applied after underlay:", pathlib.Path(patch).name)
     apply_site_fixes(site)
+    print("about popup, version", about_popup(site))
     for f in fix_missing_imports(site):
         print("import fixed:", f)
     explore_fixes(site)

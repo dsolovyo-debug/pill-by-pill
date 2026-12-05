@@ -1,0 +1,13 @@
+/* About popup (js/about.js); appended to css/base.css by prepare_pages.py */
+.about-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin-right:8px;border:0;border-radius:50%;background:transparent;cursor:pointer;flex:none;vertical-align:middle}
+.about-btn img{width:28px;height:28px;border-radius:50%;display:block}
+.about-btn:focus-visible{outline:2px solid var(--accent,#1b6f8a);outline-offset:2px}
+.about-pbp{border:0;border-radius:14px;padding:22px 24px;max-width:min(92vw,380px);box-shadow:0 18px 50px rgba(0,0,0,.25);color:var(--ink,#16233b)}
+.about-pbp::backdrop{background:rgba(10,20,35,.45)}
+.about-pbp h2{margin:0 0 4px;text-transform:none;letter-spacing:normal;color:var(--ink,#16233b);font:800 1.3rem var(--display,inherit)}
+.about-pbp .about-lede{margin:0 0 14px;color:var(--muted,#5b6475);font-size:.92rem}
+.about-pbp dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:.95rem}
+.about-pbp dt{color:var(--muted,#5b6475)}
+.about-pbp dd{margin:0;font-weight:600}
+.about-pbp .about-links{margin:0 0 14px;font-size:.9rem}
+.about-close{border:0;border-radius:8px;padding:8px 18px;background:var(--ink,#16233b);color:#fff;font-weight:600;cursor:pointer}

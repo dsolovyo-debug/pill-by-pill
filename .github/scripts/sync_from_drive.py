@@ -81,8 +81,17 @@ def download_file(service, file_id: str, dest: pathlib.Path) -> None:
     dest.write_bytes(buf.getvalue())
 
 
+def retired(repo_root: pathlib.Path) -> set:
+    """patches/RETIRED.txt lists drops the deploy no longer uses; they stay in Drive but are not synced back."""
+    f = repo_root / "patches" / "RETIRED.txt"
+    if not f.is_file():
+        return set()
+    return {l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+
+
 def main() -> int:
     repo_root = pathlib.Path(".").resolve()
+    skip = retired(repo_root)
     service = get_drive_service()
 
     if CONFIG["mode"] == "folder_map":
@@ -91,6 +100,10 @@ def main() -> int:
             dest_dir = repo_root / m["dest_dir"]
             for f in files:
                 if f["mimeType"].startswith("application/vnd.google-apps."):
+                    continue
+                rel = f'{m["dest_dir"]}/{f["name"]}'.removeprefix("patches/")
+                if rel in skip:
+                    print(f"Skipping retired {f['name']}")
                     continue
                 target = _inside(repo_root, dest_dir / f["name"])
                 print(f"Syncing {f['name']} -> {target}")

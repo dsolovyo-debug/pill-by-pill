@@ -1,0 +1,52 @@
+# Files the deploy no longer uses (superseded by a newer patch, a test that was only run once, or a
+# Claude check script / diff). They were removed from the repo on 2026-12-05 and stay in Drive.
+# Sync from Google Drive skips anything listed here, and integrate_release.py never auto-applies it.
+# One path per line, relative to patches/.
+2026-11-19_merge_site_release.py
+2026-11-20_app_v5.25.py
+2026-11-21_app_v5.26.py
+2026-11-21_v5.25-to-v5.26 (Claude).diff
+2026-11-23_v6.1o_companion_diagnostics_biomarkers_precision_medicine_patch.py
+2026-11-23_v6.1p_vaccines_biologics_cell_gene_therapy_patch.py
+2026-11-23_v6.1q_rwe_registries_and_digital_health_patch.py
+2026-11-24_v6.1r_rare_diseases_orphan_pediatric_patch.py
+2026-11-24_v6.1s_otc_monographs_switches_compounding_patch.py
+2026-11-24_v6.1t_combination_products_delivery_engineering_patch.py
+2026-11-24_v6.1x_amr_stewardship_antiinfective_economics_patch.py
+2026-11-24_v6.1y_drug_shortages_supply_chain_resilience_patch.py
+2026-11-24_validate_v6.2_dry_run_harness_v3.py
+2026-11-25_apply_v6.1_unified_release_v54.py
+2026-11-25_github-pages-fix (Claude).diff
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_binding_3d_viewer_mobile_controls_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_catalogue_mobile_filter_drawer_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_drug_dossier_quick_glance_and_sections_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_equipment_vendors_mobile_filters_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_explore_nav_grouped_cleanup_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_explore_nav_grouping_and_mobile_polish_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_families_and_atc_tree_mobile_accordions_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_fix_html_template_join_and_aria_escaping_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_fix_static_seo_cloaking_redirect_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_fix_trace_html_escaping.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_mobile_cards_and_collapsible_sections_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_origins_gallery_mobile_cards_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_quiz_classroom_mobile_ux_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_role_adaptive_view_focus_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_search_glossary_mobile_polish_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_sticky_mobile_back_to_top_and_section_toc_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_trace_storyboard_pill_picker_and_accordion_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-26_v62s_to_v62v_route_and_nav_wiring_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-27_fix_html_template_join_v2_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-27_v62s_to_v62x_route_and_nav_wiring_v2_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-29_global_search_fix_and_5tab_explore_index_patch.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-30_test_encyclopedia_compact_suite_v3.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-11-30_test_encyclopedia_compact_suite_v4.py
+2026-11-26 Gemini UI & Routing Patches for Claude/2026-12-03_test_mobile_ui_and_glossary_suite.py
+2026-11-26_apply_v6.1_unified_release_v55.py
+2026-11-26_apply_v6.1_unified_release_v56.py
+2026-11-26_apply_v6.1_unified_release_v57.py
+2026-11-26_apply_v6.1_unified_release_v58.py
+2026-11-28_pill-by-pill_commit_5eeb696 (Claude).diff
+Claude overnight 2026-11-27/2026-11-27_apply_batches_1-6_check (Claude).py
+Claude overnight 2026-11-27/2026-11-27_e2e_v62s-x_routes (Claude).py
+Claude overnight 2026-11-27/2026-11-27_sim_v58_routes (Claude).py
+Claude overnight 2026-11-27/2026-11-27_v58-route-fix (Claude).diff
